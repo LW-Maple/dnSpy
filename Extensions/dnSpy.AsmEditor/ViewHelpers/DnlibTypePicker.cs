@@ -28,70 +28,70 @@ using dnSpy.Contracts.Extension;
 using dnSpy.Contracts.Search;
 
 namespace dnSpy.AsmEditor.ViewHelpers {
-	sealed class DnlibTypePicker : IDnlibTypePicker {
+    sealed class DnlibTypePicker : IDnlibTypePicker {
 #nullable disable
-		static IAppWindow appWindow;
-		static IDocumentTreeView documentTreeView;
-		static IDocumentSearcherProvider fileSearcherProvider;
-		static IDecompilerService decompilerService;
-		static IDocumentTreeViewProvider documentTreeViewProvider;
-		static IDocumentTreeViewSettings documentTreeViewSettings;
+        static IAppWindow appWindow;
+        static IDocumentTreeView documentTreeView;
+        static IDocumentSearcherProvider fileSearcherProvider;
+        static IDecompilerService decompilerService;
+        static IDocumentTreeViewProvider documentTreeViewProvider;
+        static IDocumentTreeViewSettings documentTreeViewSettings;
 #nullable restore
 
-		[ExportAutoLoaded]
-		sealed class Loader : IAutoLoaded {
-			[ImportingConstructor]
-			Loader(IAppWindow appWindow, IDocumentTreeView documentTreeView, IDocumentSearcherProvider fileSearcherProvider, IDecompilerService decompilerService, IDocumentTreeViewProvider documentTreeViewProvider, IDocumentTreeViewSettings documentTreeViewSettings) {
-				DnlibTypePicker.appWindow = appWindow;
-				DnlibTypePicker.documentTreeView = documentTreeView;
-				DnlibTypePicker.fileSearcherProvider = fileSearcherProvider;
-				DnlibTypePicker.decompilerService = decompilerService;
-				DnlibTypePicker.documentTreeViewProvider = documentTreeViewProvider;
-				DnlibTypePicker.documentTreeViewSettings = documentTreeViewSettings;
-			}
-		}
+        [ExportAutoLoaded]
+        sealed class Loader : IAutoLoaded {
+            [ImportingConstructor]
+            Loader(IAppWindow appWindow, IDocumentTreeView documentTreeView, IDocumentSearcherProvider fileSearcherProvider, IDecompilerService decompilerService, IDocumentTreeViewProvider documentTreeViewProvider, IDocumentTreeViewSettings documentTreeViewSettings) {
+                DnlibTypePicker.appWindow = appWindow;
+                DnlibTypePicker.documentTreeView = documentTreeView;
+                DnlibTypePicker.fileSearcherProvider = fileSearcherProvider;
+                DnlibTypePicker.decompilerService = decompilerService;
+                DnlibTypePicker.documentTreeViewProvider = documentTreeViewProvider;
+                DnlibTypePicker.documentTreeViewSettings = documentTreeViewSettings;
+            }
+        }
 
-		readonly Window? ownerWindow;
+        readonly Window? ownerWindow;
 
-		public DnlibTypePicker()
-			: this(null) {
-		}
+        public DnlibTypePicker()
+            : this(null) {
+        }
 
-		public DnlibTypePicker(Window? ownerWindow) => this.ownerWindow = ownerWindow;
+        public DnlibTypePicker(Window? ownerWindow) => this.ownerWindow = ownerWindow;
 
-		public T? GetDnlibType<T>(string title, IDocumentTreeNodeFilter filter, T? selectedObject, ModuleDef ownerModule) where T : class {
-			var newDocumentTreeView = documentTreeViewProvider.Create(filter);
-			try {
-				var win = new MemberPickerDlg(documentTreeView, newDocumentTreeView);
-				var data = new MemberPickerVM(fileSearcherProvider, newDocumentTreeView, decompilerService, filter, title, documentTreeView.DocumentService.GetDocuments());
-				data.SyntaxHighlight = documentTreeViewSettings.SyntaxHighlight;
-				win.DataContext = data;
-				win.Owner = ownerWindow ?? appWindow.MainWindow;
-				data.SelectItem(selectedObject);
-				if (win.ShowDialog() != true)
-					return null;
+        public T? GetDnlibType<T>(string title, IDocumentTreeNodeFilter filter, T? selectedObject, ModuleDef ownerModule) where T : class {
+            var newDocumentTreeView = documentTreeViewProvider.Create(filter);
+            try {
+                var win = new MemberPickerDlg(documentTreeView, newDocumentTreeView);
+                var data = new MemberPickerVM(fileSearcherProvider, newDocumentTreeView, decompilerService, filter, title, documentTreeView.DocumentService.GetDocuments(), ownerModule);
+                data.SyntaxHighlight = documentTreeViewSettings.SyntaxHighlight;
+                win.DataContext = data;
+                win.Owner = ownerWindow ?? appWindow.MainWindow;
+                data.SelectItem(selectedObject);
+                if (win.ShowDialog() != true)
+                    return null;
 
-				return ImportObject(ownerModule, data.SelectedDnlibObject) as T;
-			}
-			finally {
-				newDocumentTreeView.Dispose();
-			}
-		}
+                return ImportObject(ownerModule, data.SelectedDnlibObject) as T;
+            }
+            finally {
+                newDocumentTreeView.Dispose();
+            }
+        }
 
-		static object? ImportObject(ModuleDef ownerModule, object? obj) {
-			var importer = new Importer(ownerModule, ImporterOptions.TryToUseDefs);
+        static object? ImportObject(ModuleDef ownerModule, object? obj) {
+            var importer = new Importer(ownerModule, ImporterOptions.TryToUseDefs);
 
-			if (obj is IType type)
-				return importer.Import(type);
+            if (obj is IType type)
+                return importer.Import(type);
 
-			if (obj is IField field && field.IsField)
-				return importer.Import(field);
+            if (obj is IField field && field.IsField)
+                return importer.Import(field);
 
-			if (obj is IMethod method && method.IsMethod)
-				return importer.Import(method);
+            if (obj is IMethod method && method.IsMethod)
+                return importer.Import(method);
 
-			// DsDocument, namespace, PropertyDef, EventDef, AssemblyRef, ModuleRef
-			return obj;
-		}
-	}
+            // DsDocument, namespace, PropertyDef, EventDef, AssemblyRef, ModuleRef
+            return obj;
+        }
+    }
 }
