@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -715,8 +715,17 @@
   <data name="PickMember_Search" xml:space="preserve">
     <value>搜索(_S)</value>
   </data>
+  <data name="PickMember_SearchPlaceholder" xml:space="preserve">
+    <value>按名称或 Token 搜索 (支持 0x0600..., [模块]!token)</value>
+  </data>
   <data name="PickMember_SelectCorrectNode" xml:space="preserve">
     <value>您需要选择一个正确的节点</value>
+  </data>
+  <data name="PickMember_TokenModuleNotFound" xml:space="preserve">
+    <value>未加载模块“{0}”，已回退为名称搜索。</value>
+  </data>
+  <data name="PickMember_TokenNotFoundInModule" xml:space="preserve">
+    <value>在模块“{1}”中找不到 Token {0}，已回退为名称搜索。</value>
   </data>
   <data name="PickMember_TypeMustBeSelected" xml:space="preserve">
     <value>必须选择一个类型</value>
